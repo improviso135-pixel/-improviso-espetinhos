@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Improviso Espetinhos</title>
 <link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
 <meta name="theme-color" content="#2b5c7c">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
@@ -17,6 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;max-width:720px;margin:0 auto}
 .bar{display:flex;justify-content:space-between;align-items:center;background:var(--pri);color:#fff;border:0;border-radius:10px;padding:14px 16px;width:100%;font:600 16px Inter;cursor:pointer}
 .bar small{display:block;text-align:right;font-weight:600;font-size:12px}.bar b{font-size:18px}
+.logo{display:block;width:180px;height:180px;max-width:100%;object-fit:cover;border-radius:28px;margin:8px 0 4px;box-shadow:0 4px 14px #0003}
 .eyebrow{font-size:12px;letter-spacing:.12em;font-weight:800;color:var(--pri);text-transform:uppercase;margin-top:14px}
 h1{font-size:32px;margin:4px 0}h2{font-size:24px;margin:26px 0 10px}
 .sub{color:var(--mut);margin:0 0 14px}
@@ -305,7 +308,8 @@ function nav(){
 
 function vMenu(){
  const cs=cats(),ci=Math.min(S.cat,Math.max(cs.length-1,0)),cur=cs[ci];
- return head()+`<div class="wrap"><div class="eyebrow">Cardápio • Retirada no balcão</div><h1>Improviso Espetinhos</h1>
+ return head()+`<div class="wrap"><img class="logo" src="/logo.png" alt="Improviso Espetinhos" onerror="this.remove()">
+ <div class="eyebrow">Cardápio • Retirada no balcão</div><h1>Improviso Espetinhos</h1>
  <p class="sub">Escolha seus favoritos e monte seu pedido.</p>${errBox()}
  ${cs.length>1?`<div class="chips">${cs.map((c,i)=>`<button class="chip ${i===ci?"on":""}" onclick="S.cat=${i};render()">${esc(c)}</button>`).join("")}</div>`:""}
  ${cur?`<h2>${esc(cur)}</h2>`:`<p class="sub">O cardápio está vazio no momento.</p>`}
