@@ -32,6 +32,7 @@ h1{font-size:32px;margin:4px 0}h2{font-size:24px;margin:26px 0 10px}
 .qty{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px}
 .sq{width:34px;height:34px;border:1.5px solid var(--pri);border-radius:9px;background:transparent;color:var(--pri);font:700 20px Inter;cursor:pointer}
 .panel{background:var(--card);border-radius:14px;padding:18px;margin-top:14px;box-shadow:0 1px 3px #0001}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:16px Inter;margin:6px 0 12px;background:#fff}
 input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:16px Inter;margin:6px 0 12px}
 input[type=checkbox]{width:auto;margin:0 8px 0 0}
 label{font-weight:600;font-size:14px}
@@ -70,12 +71,13 @@ const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const S = {view:"menu",cat:0,cart:{},user:null,err:"",orders:[],prod:[],edit:null,filter:"ativos",busy:false,pg:"Pix",obs:"",done:null,dup:null};
 const PG = ["Pix","Pagar na retirada"];
+const CATEGORIAS = ["Espetinhos","Cerveja 350 ml","Cerveja Long Neck","Refrigerante 600 ml","Refrigerantes 2L","Água","Refrigerante Lata"];
 const $ = document.getElementById("app");
 let timer=null;
 
 const isAdmin = () => !!(S.user && S.user.email && S.user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase());
 const ativos = () => S.prod.filter(p=>p.ativo);
-const cats = () => [...new Set(ativos().map(p=>p.categoria))];
+const cats = () => {const p=[...new Set(ativos().map(x=>x.categoria))];return [...CATEGORIAS.filter(c=>p.includes(c)),...p.filter(c=>!CATEGORIAS.includes(c))]};
 const count = () => Object.values(S.cart).reduce((a,b)=>a+b,0);
 const total = () => S.prod.reduce((a,p)=>a+(S.cart[p.id]||0)*Number(p.preco),0);
 const go = v => {S.view=v;S.err="";S.edit=null;S.dup=null;clearInterval(timer);
@@ -193,7 +195,7 @@ function comprimir(file){
 const vir = v => v==null?"":String(v).replace(".",",");
 const num = v => {v=String(v||"").trim().replace(",",".");return v===""?null:Number(v)};
 
-function novoProd(){S.edit={ativo:true,categoria:cats()[0]||"Espetinhos",preco:"",preco_antigo:""};S.err="";render();window.scrollTo(0,0)}
+function novoProd(){S.edit={ativo:true,categoria:CATEGORIAS[0],preco:"",preco_antigo:""};S.err="";render();window.scrollTo(0,0)}
 function editarProd(id){const p=S.prod.find(x=>x.id===id);S.edit={...p,preco:vir(p.preco),preco_antigo:vir(p.preco_antigo)};S.err="";render();window.scrollTo(0,0)}
 function cancelarProd(){S.edit=null;S.err="";render()}
 
@@ -404,11 +406,11 @@ function vAdmin(){
 function vProdutos(){
  if(!isAdmin())return `<div class="wrap"><h1>Acesso restrito</h1>${nav()}</div>`;
  const ed=S.edit;
+ const copts=ed?[...CATEGORIAS,...(ed.categoria&&!CATEGORIAS.includes(ed.categoria)?[ed.categoria]:[])]:[];
  const form=ed?`<form class="panel" onsubmit="salvarProd(event)">
   <h2 style="margin-top:0">${ed.id?"Editar produto":"Novo produto"}</h2>
   <label>Nome</label><input name="nome" required value="${esc(ed.nome)}">
-  <label>Categoria</label><input name="categoria" required list="cats" value="${esc(ed.categoria)}">
-  <datalist id="cats">${[...new Set(S.prod.map(p=>p.categoria))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+  <label>Categoria</label><select name="categoria" required>${copts.map(c=>`<option ${c===ed.categoria?"selected":""}>${esc(c)}</option>`).join("")}</select>
   <label>Descrição (opcional)</label><input name="descricao" value="${esc(ed.descricao)}">
   <label>Preço (R$)</label><input name="preco" inputmode="decimal" required placeholder="10,00" value="${esc(ed.preco)}">
   <label>Preço antigo, riscado (opcional)</label><input name="antigo" inputmode="decimal" placeholder="15,90" value="${esc(ed.preco_antigo)}">
