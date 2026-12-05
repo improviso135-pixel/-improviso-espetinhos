@@ -67,7 +67,7 @@ const brl = v => Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BR
 const esc = s => String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const S = {view:"menu",cat:0,cart:{},user:null,err:"",orders:[],prod:[],edit:null,filter:"ativos",busy:false,pg:"Pix",obs:"",done:null,dup:null};
-const PG = ["Pix","Cartão de crédito","Cartão de débito","Dinheiro"];
+const PG = ["Pix","Pagar na retirada"];
 const $ = document.getElementById("app");
 let timer=null;
 
@@ -326,7 +326,7 @@ function vCart(){
   <div class="chips" style="flex-wrap:wrap;margin:6px 0 12px">${PG.map(x=>`<button type="button" class="chip ${S.pg===x?"on":""}" onclick="S.pg='${x}';render()">${x}</button>`).join("")}</div>
   ${S.pg==="Pix"&&PIX_CHAVE?`<label>Pix copia e cola (${brl(total())})</label><textarea readonly rows="3" style="font-size:12px">${pixCode(total())}</textarea><button type="button" class="btn sm sec" onclick="copiarPix()">Copiar código Pix</button><div style="height:12px"></div>`:""}
   ${S.pg==="Pix"&&PIX_CHAVE&&WHATSAPP_LOJA?`<div class="err" style="background:#fff3cd;color:#6b5200">⚠️ Após pagar, envie o comprovante pelo WhatsApp!</div>`:""}
-  <p class="mut">O pagamento é feito no balcão, na retirada${S.pg==="Pix"&&PIX_CHAVE?" (ou antes, pelo código Pix acima)":""}.</p>
+  ${S.pg==="Pix"?"":`<p class="mut">Você paga no balcão, na retirada (dinheiro ou cartão).</p>`}
   <label>Observações (ponto da carne, sem cebola…)</label><textarea id="obs" rows="2" oninput="S.obs=this.value">${esc(S.obs)}</textarea>
   ${S.user?`<button class="btn" ${S.busy?"disabled":""} onclick="enviar()">${S.busy?"Enviando…":"Enviar pedido"}</button>`:`<p class="mut">Entre ou crie uma conta para enviar o pedido.</p><button class="btn" onclick="go('login')">Entrar</button><div style="height:8px"></div><button class="btn sec" onclick="go('cadastro')">Criar conta</button>`}
   </div>`:`<p class="sub">Seu carrinho está vazio.</p>`}
