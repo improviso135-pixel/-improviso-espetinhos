@@ -19,6 +19,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;max-width:720px;margin:0 auto}
 .bar{display:flex;justify-content:space-between;align-items:center;background:var(--pri);color:#fff;border:0;border-radius:10px;padding:14px 16px;width:100%;font:600 16px Inter;cursor:pointer}
 .bar small{display:block;text-align:right;font-weight:600;font-size:12px}.bar b{font-size:18px}
+.cats{position:sticky;top:72px;z-index:4;background:var(--bg);padding:8px 0}
+h2[id^="cat-"]{scroll-margin-top:130px}
 .eyebrow{font-size:12px;letter-spacing:.12em;font-weight:800;color:var(--pri);text-transform:uppercase;margin-top:14px}
 h1{font-size:32px;margin:4px 0}h2{font-size:24px;margin:26px 0 10px}
 .sub{color:var(--mut);margin:0 0 14px}
@@ -307,16 +309,22 @@ function nav(){
  </div>`;
 }
 
-function vMenu(){
- const cs=cats(),ci=Math.min(S.cat,Math.max(cs.length-1,0)),cur=cs[ci];
- return head()+`<div class="wrap"><div class="eyebrow">Cardápio • Retirada no balcão</div><h1>Improviso Espetinhos</h1>
- <p class="sub">Escolha seus favoritos e monte seu pedido.</p>${errBox()}
- ${cs.length>1?`<div class="chips">${cs.map((c,i)=>`<button class="chip ${i===ci?"on":""}" onclick="S.cat=${i};render()">${esc(c)}</button>`).join("")}</div>`:""}
- ${cur?`<h2>${esc(cur)}</h2>`:`<p class="sub">O cardápio está vazio no momento.</p>`}
- ${ativos().filter(p=>p.categoria===cur).map(p=>{const q=S.cart[p.id]||0;return `<div class="item">${foto(p)}
+function irCat(i){const e=document.getElementById("cat-"+i);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}
+
+function vItem(p){
+ const q=S.cart[p.id]||0;
+ return `<div class="item">${foto(p)}
   <div class="info"><b>${esc(p.nome)}</b><span>${esc(p.descricao)}</span></div>
   <div class="price">${p.preco_antigo?`<s>${brl(p.preco_antigo)}</s>`:""}<b>${brl(p.preco)}</b>
-  <div class="qty">${q?`<button class="sq" onclick="add('${p.id}',-1)">−</button><span>${q}</span>`:""}<button class="sq" onclick="add('${p.id}',1)">+</button></div></div></div>`}).join("")}
+  <div class="qty">${q?`<button class="sq" onclick="add('${p.id}',-1)">−</button><span>${q}</span>`:""}<button class="sq" onclick="add('${p.id}',1)">+</button></div></div></div>`;
+}
+
+function vMenu(){
+ const cs=cats();
+ return head()+`<div class="wrap"><div class="eyebrow">Cardápio • Retirada no balcão</div><h1>Improviso Espetinhos</h1>
+ <p class="sub">Escolha seus favoritos e monte seu pedido.</p>${errBox()}
+ ${cs.length>1?`<div class="chips cats">${cs.map((c,i)=>`<button class="chip" onclick="irCat(${i})">${esc(c)}</button>`).join("")}</div>`:""}
+ ${cs.length?cs.map((c,i)=>`<h2 id="cat-${i}">${esc(c)}</h2>${ativos().filter(p=>p.categoria===c).map(vItem).join("")}`).join(""):`<p class="sub">O cardápio está vazio no momento.</p>`}
  ${nav()}</div>`;
 }
 
