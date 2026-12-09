@@ -204,12 +204,14 @@ function cancelarProd(){S.edit=null;S.err="";render()}
 async function salvarProd(e){
  e.preventDefault();
  const f=new FormData(e.target),ed=S.edit;
- S.edit={id:ed.id,foto_url:ed.foto_url,nome:f.get("nome"),categoria:f.get("categoria"),descricao:f.get("descricao"),preco:f.get("preco"),preco_antigo:f.get("antigo"),ativo:!!f.get("ativo")};
+ const sel=f.get("categoriaSel"),cat=sel==="__nova"?String(f.get("categoriaNova")||"").trim():sel;
+ S.edit={id:ed.id,foto_url:ed.foto_url,nome:f.get("nome"),categoria:cat||ed.categoria,descricao:f.get("descricao"),preco:f.get("preco"),preco_antigo:f.get("antigo"),ativo:!!f.get("ativo")};
  S.busy=true;S.err="";render();
  try{
   const preco=num(f.get("preco")),old=num(f.get("antigo"));
   if(preco===null||isNaN(preco)||preco<0)throw new Error("Preço inválido.");
   if(old!==null&&isNaN(old))throw new Error("O preço antigo está inválido.");
+  if(!cat)throw new Error("Digite o nome da nova categoria.");
   let foto=ed.foto_url||null;
   if(f.get("rmfoto"))foto=null;
   const file=f.get("foto");
@@ -219,7 +221,7 @@ async function salvarProd(e){
    if(up.error)throw up.error;
    foto=sb.storage.from("produtos").getPublicUrl(path).data.publicUrl;
   }
-  const row={nome:f.get("nome").trim(),categoria:f.get("categoria").trim(),descricao:f.get("descricao").trim(),preco,preco_antigo:old,foto_url:foto,ativo:!!f.get("ativo")};
+  const row={nome:f.get("nome").trim(),categoria:cat,descricao:f.get("descricao").trim(),preco,preco_antigo:old,foto_url:foto,ativo:!!f.get("ativo")};
   const r=ed.id?await sb.from("produtos").update(row).eq("id",ed.id):await sb.from("produtos").insert(row);
   if(r.error)throw r.error;
   S.edit=null;S.busy=false;await loadProd();toast("Produto salvo!");return;
@@ -418,7 +420,8 @@ function vProdutos(){
  const form=ed?`<form class="panel" onsubmit="salvarProd(event)">
   <h2 style="margin-top:0">${ed.id?"Editar produto":"Novo produto"}</h2>
   <label>Nome</label><input name="nome" required value="${esc(ed.nome)}">
-  <label>Categoria</label><select name="categoria" required>${copts.map(c=>`<option ${c===ed.categoria?"selected":""}>${esc(c)}</option>`).join("")}</select>
+  <label>Categoria</label><select name="categoriaSel" onchange="document.getElementById('ncat').style.display=this.value==='__nova'?'block':'none'">${copts.map(c=>`<option value="${esc(c)}" ${c===ed.categoria?"selected":""}>${esc(c)}</option>`).join("")}<option value="__nova">➕ Criar nova categoria…</option></select>
+  <input id="ncat" name="categoriaNova" placeholder="Nome da nova categoria (ex.: Sobremesas)" style="display:none">
   <label>Descrição (opcional)</label><input name="descricao" value="${esc(ed.descricao)}">
   <label>Preço (R$)</label><input name="preco" inputmode="decimal" required placeholder="10,00" value="${esc(ed.preco)}">
   <label>Preço antigo, riscado (opcional)</label><input name="antigo" inputmode="decimal" placeholder="15,90" value="${esc(ed.preco_antigo)}">
