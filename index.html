@@ -416,7 +416,7 @@ function vAdmin(){
 function vProdutos(){
  if(!isAdmin())return `<div class="wrap"><h1>Acesso restrito</h1>${nav()}</div>`;
  const ed=S.edit;
- const copts=ed?[...CATEGORIAS,...(ed.categoria&&!CATEGORIAS.includes(ed.categoria)?[ed.categoria]:[])]:[];
+ const copts=ed?[...new Set([...CATEGORIAS,...S.prod.map(p=>p.categoria),ed.categoria].filter(Boolean))]:[];
  const form=ed?`<form class="panel" onsubmit="salvarProd(event)">
   <h2 style="margin-top:0">${ed.id?"Editar produto":"Novo produto"}</h2>
   <label>Nome</label><input name="nome" required value="${esc(ed.nome)}">
